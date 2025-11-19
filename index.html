@@ -5,149 +5,401 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>할일 관리</title>
     <style>
+        /* 기본 스타일 리셋 */
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
+
+        /* 그라데이션 배경 */
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            max-width: 500px;
-            margin: 50px auto;
-            padding: 20px;
-            background: #f5f5f5;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
         }
+
+        /* 메인 컨테이너 카드 */
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        /* 제목 스타일 */
         h1 {
             text-align: center;
             color: #333;
+            font-size: 2rem;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
+
+        /* 입력 영역 */
         .input-container {
             display: flex;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
+
+        /* 텍스트 입력 필드 */
         input[type="text"] {
             flex: 1;
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 6px;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
             font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
         }
+
         input[type="text"]:focus {
             outline: none;
-            border-color: #007bff;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
         }
-        button {
-            padding: 12px 20px;
-            background: #007bff;
+
+        /* 추가 버튼 */
+        .add-btn {
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
             border: none;
-            border-radius: 6px;
+            border-radius: 12px;
             cursor: pointer;
             font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
         }
-        button:hover {
-            background: #0056b3;
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
         }
+
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 할일 목록 */
         .todo-list {
             list-style: none;
-            padding: 0;
         }
+
+        /* 할일 아이템 */
         .todo-item {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 12px;
+            gap: 12px;
+            padding: 16px;
             background: white;
-            border-radius: 6px;
-            margin-bottom: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border: 1px solid #f0f0f0;
+            animation: slideIn 0.3s ease;
+            transition: all 0.3s ease;
         }
+
+        .todo-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        /* 슬라이드 인 애니메이션 */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 페이드 아웃 애니메이션 */
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+        }
+
+        .todo-item.removing {
+            animation: fadeOut 0.3s ease forwards;
+        }
+
+        /* 완료된 아이템 */
+        .todo-item.completed {
+            background: #f8f9fa;
+            border-color: #e0e0e0;
+        }
+
         .todo-item.completed span {
             text-decoration: line-through;
-            color: #888;
+            color: #999;
         }
+
+        /* 할일 텍스트 */
         .todo-item span {
             flex: 1;
             word-break: break-word;
+            font-size: 15px;
+            color: #333;
+            transition: all 0.3s ease;
         }
-        .todo-item input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
+
+        /* 커스텀 체크박스 */
+        .checkbox-wrapper {
+            position: relative;
+            width: 24px;
+            height: 24px;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            position: absolute;
             cursor: pointer;
+            z-index: 1;
         }
+
+        .checkmark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .checkbox-wrapper input:checked ~ .checkmark {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: transparent;
+        }
+
+        .checkmark:after {
+            content: '';
+            position: absolute;
+            display: none;
+            left: 7px;
+            top: 3px;
+            width: 6px;
+            height: 11px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .checkbox-wrapper input:checked ~ .checkmark:after {
+            display: block;
+        }
+
+        /* 삭제 버튼 */
         .delete-btn {
-            padding: 6px 12px;
-            background: #dc3545;
-            font-size: 14px;
+            padding: 8px 14px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(238, 90, 90, 0.3);
         }
+
         .delete-btn:hover {
-            background: #c82333;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(238, 90, 90, 0.5);
         }
+
+        /* 빈 상태 메시지 */
         .empty-message {
             text-align: center;
-            color: #888;
-            padding: 20px;
+            color: #999;
+            padding: 40px 20px;
+            font-size: 15px;
+        }
+
+        .empty-message::before {
+            content: '📝';
+            display: block;
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        /* 통계 영역 */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .stats span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
     </style>
 </head>
 <body>
-    <h1>할일 관리</h1>
-    <div class="input-container">
-        <input type="text" id="todoInput" placeholder="할일을 입력하세요" onkeypress="if(event.key==='Enter')addTodo()">
-        <button onclick="addTodo()">추가</button>
+    <div class="container">
+        <h1>할일 관리</h1>
+
+        <!-- 입력 영역 -->
+        <div class="input-container">
+            <input type="text" id="todoInput" placeholder="할일을 입력하세요" onkeypress="if(event.key==='Enter')addTodo()">
+            <button class="add-btn" onclick="addTodo()">추가</button>
+        </div>
+
+        <!-- 통계 영역 -->
+        <div class="stats" id="stats"></div>
+
+        <!-- 할일 목록 -->
+        <ul class="todo-list" id="todoList"></ul>
     </div>
-    <ul class="todo-list" id="todoList"></ul>
 
     <script>
+        // localStorage에서 할일 목록 로드
         let todos = JSON.parse(localStorage.getItem('todos')) || [];
 
+        /**
+         * 할일 목록을 localStorage에 저장
+         */
         function saveTodos() {
             localStorage.setItem('todos', JSON.stringify(todos));
         }
 
+        /**
+         * 통계 정보 업데이트
+         */
+        function updateStats() {
+            const statsEl = document.getElementById('stats');
+            const total = todos.length;
+            const completed = todos.filter(t => t.completed).length;
+            const pending = total - completed;
+
+            if (total === 0) {
+                statsEl.style.display = 'none';
+            } else {
+                statsEl.style.display = 'flex';
+                statsEl.innerHTML = `
+                    <span>전체: ${total}개</span>
+                    <span>완료: ${completed}개</span>
+                    <span>남음: ${pending}개</span>
+                `;
+            }
+        }
+
+        /**
+         * 할일 목록 렌더링
+         */
         function renderTodos() {
             const list = document.getElementById('todoList');
+
+            // 빈 상태 표시
             if (todos.length === 0) {
-                list.innerHTML = '<li class="empty-message">할일이 없습니다</li>';
+                list.innerHTML = '<li class="empty-message">할일이 없습니다<br><small>위에서 새로운 할일을 추가해보세요</small></li>';
+                updateStats();
                 return;
             }
+
+            // 할일 아이템 생성
             list.innerHTML = todos.map((todo, index) => `
-                <li class="todo-item ${todo.completed ? 'completed' : ''}">
-                    <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleTodo(${index})">
+                <li class="todo-item ${todo.completed ? 'completed' : ''}" data-index="${index}">
+                    <label class="checkbox-wrapper">
+                        <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleTodo(${index})">
+                        <span class="checkmark"></span>
+                    </label>
                     <span>${escapeHtml(todo.text)}</span>
                     <button class="delete-btn" onclick="deleteTodo(${index})">삭제</button>
                 </li>
             `).join('');
+
+            updateStats();
         }
 
+        /**
+         * HTML 특수문자 이스케이프 (XSS 방지)
+         */
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
         }
 
+        /**
+         * 새 할일 추가
+         */
         function addTodo() {
             const input = document.getElementById('todoInput');
             const text = input.value.trim();
+
             if (!text) return;
+
             todos.push({ text, completed: false });
             saveTodos();
             renderTodos();
+
             input.value = '';
             input.focus();
         }
 
+        /**
+         * 할일 삭제 (애니메이션 포함)
+         */
         function deleteTodo(index) {
-            todos.splice(index, 1);
-            saveTodos();
-            renderTodos();
+            const item = document.querySelector(`[data-index="${index}"]`);
+
+            // 삭제 애니메이션 적용
+            if (item) {
+                item.classList.add('removing');
+                setTimeout(() => {
+                    todos.splice(index, 1);
+                    saveTodos();
+                    renderTodos();
+                }, 300);
+            } else {
+                todos.splice(index, 1);
+                saveTodos();
+                renderTodos();
+            }
         }
 
+        /**
+         * 할일 완료 상태 토글
+         */
         function toggleTodo(index) {
             todos[index].completed = !todos[index].completed;
             saveTodos();
             renderTodos();
         }
 
+        // 초기 렌더링
         renderTodos();
     </script>
 </body>
